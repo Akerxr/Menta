@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menta | ✨</title>
+    <style>
+        :root { --magic-blue: #020617; --sky: #38bdf8; --gold: #ffd700; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--magic-blue); 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            overflow: hidden; 
+            height: 100vh; width: 100vw;
+            color: white;
+        }
+
+        /* الخلفية (نجوم متحركة) */
+        .stars-container {
+            position: fixed; inset: 0; z-index: -1;
+            background: radial-gradient(ellipse at bottom, #0f172a 0%, #020617 100%);
+        }
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: fall linear infinite; }
+        @keyframes fall { from { transform: translateY(-10vh); } to { transform: translateY(110vh); } }
+
+        /* شاشة الباسورد */
+        #login-screen {
+            position: fixed; inset: 0; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 100;
+            background: var(--magic-blue); transition: 0.8s ease;
+        }
+        .login-box {
+            width: 85%; text-align: center; padding: 40px 20px;
+            border-radius: 25px; border: 1px solid var(--sky);
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px);
+        }
+        input {
+            width: 90%; padding: 15px; margin: 20px 0; border-radius: 15px;
+            border: 1px solid var(--sky); background: rgba(255,255,255,0.1);
+            color: white; text-align: center; font-size: 18px; outline: none;
+        }
+        button {
+            width: 90%; padding: 15px; border-radius: 15px; border: none;
+            background: var(--sky); color: white; font-weight: bold;
+            font-size: 18px; box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        /* المحتوى الرئيسي */
+        #main-content {
+            display: none; height: 100vh; width: 100vw;
+            flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; transition: 1s ease;
+        }
+
+        /* الصور الجديدة */
+        .top-img { width: 150px; border-radius: 20px; margin-bottom: 20px; border: 2px solid var(--sky); filter: drop-shadow(0 0 10px var(--sky)); }
+        .bottom-img { width: 220px; border-radius: 20px; margin-top: 20px; border: 2px solid var(--gold); filter: drop-shadow(0 0 10px var(--gold)); cursor: pointer; }
+
+        /* الكلمات */
+        .lyrics-box { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; text-align: center; }
+        .lyric-line { font-size: 18px; font-weight: bold; color: #4b5563; transition: 0.5s; }
+        .lyric-line.active { color: var(--sky); text-shadow: 0 0 10px var(--sky); transform: scale(1.1); }
+
+        /* الرسالة النهائية */
+        #secret-msg {
+            display: none; padding: 25px; border-radius: 20px; width: 90%;
+            background: rgba(255,255,255,0.05); border-right: 5px solid var(--gold);
+            line-height: 1.8; font-size: 18px; text-align: center;
+            animation: fadeIn 1s forwards;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="stars-container" id="stars"></div>
+    
+    <audio id="song" loop>
+        <source src="https://files.catbox.moe/3x0al8.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color:var(--sky); margin:0;">Menta</h2>
+            <p style="font-size: 14px; opacity: 0.8; margin-top: 10px;">ادخلي تاريخ ميلادك السحري ✨</p>
+            <input type="text" id="pass" placeholder="00-0-0000">
+            <button onclick="unlock()">فتح يا سمسم</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <img src="https://files.catbox.moe/7gckur.jpeg" class="top-img">
+        
+        <div class="lyrics-box" id="lyrics">
+            <span id="l1" class="lyric-line">احلي</span>
+            <span id="l2" class="lyric-line">واجمل</span>
+            <span id="l3" class="lyric-line">بنت</span>
+            <span id="l4" class="lyric-line">بنت شافتها عنيا في الدنيا والله💕</span>
+        </div>
+
+        <img src="https://files.catbox.moe/uu6r5c.jpeg" class="bottom-img" onclick="showSurprise()">
+        <p id="hint" style="color:var(--gold); font-size: 12px; margin-top: 10px;">اضغطي على الصورة للمفاجأة ☝️</p>
+
+        <div id="secret-msg">
+            احلي واجمل اخت في الدنيا كلها ربنا يخليكي ليا يا حبيبتي اختي وصاحبتي وامي والله ربنا يعلم غلاوتك في قلبي عامله ازاي يا احلي البنات كلهم😍❤️
+        </div>
+    </div>
+
+    <script>
+        // نجوم الخلفية
+        for (let i = 0; i < 50; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.width = star.style.height = Math.random() * 3 + 'px';
+            star.style.animationDuration = Math.random() * 2 + 2 + 's';
+            document.getElementById('stars').appendChild(star);
+        }
+
+        function unlock() {
+            const pass = document.getElementById('pass').value;
+            // الباسورد المطلوب
+            if(pass === "14-2-1999") {
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                    const main = document.getElementById('main-content');
+                    main.style.display = 'flex';
+                    setTimeout(() => main.style.opacity = '1', 50);
+                    document.getElementById('song').play();
+                    startLyrics();
+                }, 800);
+            } else {
+                alert("الباسورد غلط يا ست البنات!");
+            }
+        }
+
+        function startLyrics() {
+            const sequence = [1000, 4000, 7000, 10000];
+            sequence.forEach((ms, i) => {
+                setTimeout(() => {
+                    document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('active'));
+                    const line = document.getElementById('l' + (i + 1));
+                    if(line) line.classList.add('active');
+                }, ms);
+            });
+        }
+
+        function showSurprise() {
+            document.getElementById('lyrics').style.display = 'none';
+            document.querySelector('.top-img').style.display = 'none';
+            document.querySelector('.bottom-img').style.display = 'none';
+            document.getElementById('hint').style.display = 'none';
+            document.getElementById('secret-msg').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
